@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Sleep Monitor - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet</a></li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}" class="active"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-bed"></i> Sleep Monitor</h1></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Log Sleep -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-plus-circle"></i> Log Sleep</div>
+            <div class="card-body">
+                <form method="post" action="/member/sleep/add">
+                    <div class="form-row">
+                        <div class="form-group"><label>Quality</label>
+                            <select name="quality" style="width:100%;padding:14px 16px;background:#0a0a14;border:1px solid var(--border);color:var(--text-primary);border-radius:var(--radius-md);font-size:0.9rem;">
+                                <option value="Poor">😴 Poor</option><option value="Fair">😐 Fair</option><option value="Good" selected>😊 Good</option><option value="Excellent">🤩 Excellent</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Date</label><input type="date" id="sleepLogDate" name="logDate"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Bedtime</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustTime('bedTime', -30)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="time" id="bedTime" name="bedTime" onchange="calcSleepHours()" oninput="calcSleepHours()">
+                                <button type="button" onclick="adjustTime('bedTime', 30)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                            <span style="color:var(--text-muted);font-size:0.75rem;">±30 min</span>
+                        </div>
+                        <div class="form-group"><label>Wake Time</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustTime('wakeTime', -30)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="time" id="wakeTime" name="wakeTime" onchange="calcSleepHours()" oninput="calcSleepHours()">
+                                <button type="button" onclick="adjustTime('wakeTime', 30)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                            <span style="color:var(--text-muted);font-size:0.75rem;">±30 min</span>
+                        </div>
+                    </div>
+                    <!-- Auto-calculated sleep hours display -->
+                    <div id="sleep-calc" style="display:none; padding:16px 20px; margin:12px 0; background:rgba(100,255,218,0.06); border:1px solid rgba(100,255,218,0.2); border-radius:var(--radius-md); text-align:center;">
+                        <span style="color:var(--text-muted);font-size:0.85rem;">Sleep Duration: </span>
+                        <strong id="sleep-hours-display" style="color:var(--teal);font-size:1.3rem;"></strong>
+                        <input type="hidden" id="sleepHours" name="sleepHours" value="0">
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top:8px;" id="submitBtn" disabled><i class="fas fa-check"></i> Log Sleep</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sleep History -->
+        <div class="card">
+            <div class="card-header">Sleep History</div>
+            <div class="card-body" style="padding:0;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Hours</th><th>Quality</th><th>Bedtime</th><th>Wake Time</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="s : ${sleepRecords}">
+                            <td th:text="${s.logDate}"></td>
+                            <td><strong th:text="${s.sleepHours}"></strong> hrs</td>
+                            <td><span class="badge" th:classappend="${s.quality == 'Excellent' ? 'badge-success' : (s.quality == 'Good' ? 'badge-info' : (s.quality == 'Fair' ? 'badge-warning' : 'badge-danger'))}" th:text="${s.quality}"></span></td>
+                            <td th:text="${s.bedTime}"></td>
+                            <td th:text="${s.wakeTime}"></td>
+                            <td><a th:href="@{/member/sleep/delete/{id}(id=${s.id})}" class="btn-danger btn-sm" onclick="return confirm('Delete?')">Delete</a></td>
+                        </tr>
+                        <tr th:if="${sleepRecords.isEmpty()}"><td colspan="6" class="text-center">No sleep records yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('sleepLogDate').value = new Date().toISOString().split('T')[0];
+    if (!document.getElementById('bedTime').value) document.getElementById('bedTime').value = '23:00';
+    if (!document.getElementById('wakeTime').value) document.getElementById('wakeTime').value = '07:00';
+    calcSleepHours();
+});
+function calcSleepHours() {
+    const bed = document.getElementById('bedTime').value;
+    const wake = document.getElementById('wakeTime').value;
+    if (!bed || !wake) return;
+    let [bh, bm] = bed.split(':').map(Number);
+    let [wh, wm] = wake.split(':').map(Number);
+    let bedMin = bh * 60 + bm;
+    let wakeMin = wh * 60 + wm;
+    let diff = wakeMin - bedMin;
+    if (diff <= 0) diff += 24 * 60; // crosses midnight
+    let hours = Math.round((diff / 60) * 10) / 10;
+    document.getElementById('sleepHours').value = hours;
+    let label = '';
+    if (hours < 5) label = '⚠️ Very Low — Try to get more rest';
+    else if (hours < 7) label = '😐 Below Average — Aim for 7-8 hours';
+    else if (hours <= 9) label = '😊 Good — Healthy sleep range';
+    else label = '😴 Oversleeping — Consider reducing';
+    document.getElementById('sleep-hours-display').textContent = hours + ' hours — ' + label;
+    document.getElementById('sleep-calc').style.display = 'block';
+    document.getElementById('submitBtn').disabled = false;
+}
+function adjustTime(inputId, minutes) {
+    const input = document.getElementById(inputId);
+    let val = input.value || '12:00';
+    let [h, m] = val.split(':').map(Number);
+    m += minutes;
+    while (m >= 60) { h = (h + 1) % 24; m -= 60; }
+    while (m < 0) { h = (h - 1 + 24) % 24; m += 60; }
+    input.value = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    calcSleepHours();
+}
+</script>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Membership - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet</a></li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}" class="active"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-id-card"></i> Membership</h1></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Current Status -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-info-circle"></i> Current Membership</div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card stat-orange">
+                        <div class="stat-icon"><i class="fas fa-crown"></i></div>
+                        <div class="stat-info"><span class="stat-value" th:text="${member.membershipType}">-</span><span class="stat-label">Current Plan</span></div>
+                    </div>
+                    <div class="stat-card stat-green">
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-info"><span class="stat-value" th:text="${member.startDate}">-</span><span class="stat-label">Start Date</span></div>
+                    </div>
+                    <div class="stat-card stat-blue">
+                        <div class="stat-icon"><i class="fas fa-calendar-times"></i></div>
+                        <div class="stat-info"><span class="stat-value" th:text="${member.endDate}">-</span><span class="stat-label">End Date</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plans -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-tags"></i> Choose a Plan</div>
+            <div class="card-body">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;">
+                    <div class="plan-card" onclick="selectPlan('Monthly', 1499, 1)" id="plan-Monthly">
+                        <div class="plan-badge">Basic</div>
+                        <h3>Monthly</h3>
+                        <div class="plan-price">₹1,499<span>/month</span></div>
+                        <ul>
+                            <li>Full gym access</li>
+                            <li>Basic diet plan</li>
+                            <li>Workout tracker</li>
+                            <li>AI Coach (5 queries/day)</li>
+                        </ul>
+                    </div>
+                    <div class="plan-card plan-card-popular" onclick="selectPlan('Quarterly', 3999, 3)" id="plan-Quarterly">
+                        <div class="plan-badge plan-badge-green">Most Popular</div>
+                        <h3>Quarterly</h3>
+                        <div class="plan-price">₹3,999<span>/3 months</span></div>
+                        <div class="plan-save">Save ₹498 vs Monthly</div>
+                        <ul>
+                            <li>Everything in Monthly</li>
+                            <li>Personal trainer (2x/week)</li>
+                            <li>Custom diet plan</li>
+                            <li>AI Coach (unlimited)</li>
+                            <li>Priority support</li>
+                        </ul>
+                    </div>
+                    <div class="plan-card plan-card-gold" onclick="selectPlan('Yearly', 14999, 12)" id="plan-Yearly">
+                        <div class="plan-badge plan-badge-gold">Best Value</div>
+                        <h3>Yearly</h3>
+                        <div class="plan-price">₹14,999<span>/year</span></div>
+                        <div class="plan-save plan-save-gold">Save ₹2,989 vs Monthly</div>
+                        <ul>
+                            <li>Everything in Quarterly</li>
+                            <li>Personal trainer (daily)</li>
+                            <li>Free supplements monthly</li>
+                            <li>VIP locker room</li>
+                            <li>Guest passes (2/month)</li>
+                            <li>Full AI Coach access</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Section -->
+        <div class="card" id="paymentSection" style="display:none;">
+            <div class="card-header"><i class="fas fa-qrcode"></i> Scan & Pay with UPI</div>
+            <div class="card-body" style="text-align:center;">
+                <p style="color:var(--text-muted);margin-bottom:4px;">You selected:</p>
+                <p style="color:var(--gold);font-weight:700;font-size:1.2rem;margin-bottom:4px;" id="selectedPlanName"></p>
+                <p style="color:var(--text-primary);font-size:2.2rem;font-weight:800;margin-bottom:20px;">₹<span id="selectedAmount"></span></p>
+                <!-- QR Code Canvas -->
+                <div style="background:#fff;display:inline-block;padding:20px;border-radius:var(--radius-lg);margin-bottom:20px;box-shadow:0 4px 24px rgba(0,0,0,0.3);">
+                    <canvas id="qrCanvas" width="240" height="240"></canvas>
+                </div>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:4px;">Scan with any UPI app</p>
+                <p style="color:var(--gold);font-weight:700;font-size:1.1rem;margin-bottom:24px;">UPI ID: <span style="user-select:all;">9946949650@upi</span></p>
+                <!-- Quick Pay Buttons -->
+                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                    <a id="gpayLink" href="#" target="_blank" class="pay-btn pay-gpay"><i class="fab fa-google"></i> Google Pay</a>
+                    <a id="phonepeLink" href="#" target="_blank" class="pay-btn pay-phonepe"><i class="fas fa-mobile-alt"></i> PhonePe</a>
+                    <a id="paytmLink" href="#" target="_blank" class="pay-btn pay-paytm"><i class="fas fa-wallet"></i> Paytm</a>
+                </div>
+                <div style="margin-top:24px;padding:16px;background:rgba(255,255,255,0.03);border-radius:var(--radius-md);border:1px solid var(--border);">
+                    <p style="color:var(--text-muted);font-size:0.8rem;margin:0;">📋 <strong>After payment:</strong> Share your UPI Transaction ID with gym admin to activate membership.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-history"></i> Payment History</div>
+            <div class="card-body" style="padding:0;">
+                <table class="data-table">
+                    <thead><tr><th>Amount</th><th>Type</th><th>Status</th><th>Due Date</th><th>Paid Date</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td style="font-weight:700;">₹<span th:text="${p.amount}"></span></td>
+                            <td th:text="${p.paymentType}"></td>
+                            <td><span class="badge" th:classappend="${p.status == 'Paid' ? 'badge-success' : 'badge-warning'}" th:text="${p.status}"></span></td>
+                            <td th:text="${p.dueDate}"></td>
+                            <td th:text="${p.paidDate ?: '-'}"></td>
+                        </tr>
+                        <tr th:if="${payments.isEmpty()}"><td colspan="5" class="text-center">No payments yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.plan-card {
+    background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-lg);
+    padding: 36px 24px; text-align: center; cursor: pointer; transition: all 0.3s; position: relative;
+}
+.plan-card:hover { border-color: var(--gold); transform: translateY(-6px); box-shadow: var(--shadow-gold); }
+.plan-card.selected { border-color: var(--gold); box-shadow: 0 0 30px rgba(255,215,0,0.3); background: rgba(255,215,0,0.04); }
+.plan-card-popular { border-color: rgba(0,230,118,0.3); }
+.plan-card-gold { border-color: var(--border-gold); background: rgba(255,215,0,0.02); }
+.plan-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--text-muted); color: #fff; padding: 4px 18px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+.plan-badge-green { background: var(--success); color: #000; }
+.plan-badge-gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #000; }
+.plan-card h3 { color: var(--text-primary); margin: 8px 0; font-size: 1.4rem; }
+.plan-price { font-size: 2.2rem; font-weight: 800; color: var(--gold); margin: 12px 0 4px; }
+.plan-price span { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; }
+.plan-save { color: var(--success); font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; }
+.plan-save-gold { color: var(--gold); }
+.plan-card ul { list-style: none; padding: 0; margin: 16px 0 0; text-align: left; }
+.plan-card ul li { padding: 7px 0; color: var(--text-muted); font-size: 0.85rem; }
+.plan-card ul li::before { content: '✓ '; color: var(--success); font-weight: 700; }
+.pay-btn {
+    padding: 14px 32px; border-radius: var(--radius-md); font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; transition: all 0.3s; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px; min-width: 160px; justify-content: center;
+}
+.pay-gpay { background: #4285f4; color: #fff; border: 2px solid #4285f4; }
+.pay-gpay:hover { background: #3367d6; box-shadow: 0 0 20px rgba(66,133,244,0.4); }
+.pay-phonepe { background: #5f259f; color: #fff; border: 2px solid #5f259f; }
+.pay-phonepe:hover { background: #4a1d7f; box-shadow: 0 0 20px rgba(95,37,159,0.4); }
+.pay-paytm { background: #00baf2; color: #fff; border: 2px solid #00baf2; }
+.pay-paytm:hover { background: #009dcc; box-shadow: 0 0 20px rgba(0,186,242,0.4); }
+</style>
+
+<!-- QR Code Generator Library (minimal) -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+const upiId = '9946949650@upi';
+
+function selectPlan(name, amount, months) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('plan-' + name).classList.add('selected');
+    document.getElementById('selectedPlanName').textContent = name + ' Plan (' + months + ' month' + (months > 1 ? 's' : '') + ')';
+    document.getElementById('selectedAmount').textContent = amount.toLocaleString('en-IN');
+
+    // Generate UPI string
+    const upiData = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=' + encodeURIComponent('GYM PRO Gym') + '&am=' + amount + '&cu=INR&tn=' + encodeURIComponent(name + ' Membership');
+
+    // Generate QR code on canvas
+    const canvas = document.getElementById('qrCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 240, 240);
+
+    try {
+        const qr = qrcode(0, 'M');
+        qr.addData(upiData);
+        qr.make();
+        const moduleCount = qr.getModuleCount();
+        const cellSize = Math.floor(240 / moduleCount);
+        const offset = Math.floor((240 - cellSize * moduleCount) / 2);
+        for (let r = 0; r < moduleCount; r++) {
+            for (let c = 0; c < moduleCount; c++) {
+                if (qr.isDark(r, c)) {
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+                }
+            }
+        }
+    } catch (e) {
+        // Fallback: show text
+        ctx.fillStyle = '#333';
+        ctx.font = '14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('UPI: ' + upiId, 120, 110);
+        ctx.fillText('₹' + amount, 120, 135);
+        ctx.fillText('Scan with GPay/PhonePe/Paytm', 120, 160);
+    }
+
+    // Set UPI deep links for quick pay
+    const upiDeepLink = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=' + encodeURIComponent('GYM PRO Gym') + '&am=' + amount + '&cu=INR&tn=' + encodeURIComponent(name + ' Membership');
+    document.getElementById('gpayLink').href = upiDeepLink;
+    document.getElementById('phonepeLink').href = upiDeepLink;
+    document.getElementById('paytmLink').href = upiDeepLink;
+
+    document.getElementById('paymentSection').style.display = 'block';
+    setTimeout(function() {
+        document.getElementById('paymentSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+}
+</script>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

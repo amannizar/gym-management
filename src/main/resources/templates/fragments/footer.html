@@ -1,0 +1,13 @@
+<footer th:fragment="footer" class="footer">
+    <script>
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main-content');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+                if (window.innerWidth > 768) mainContent.classList.toggle('expanded');
+            });
+        }
+    </script>
+</footer>

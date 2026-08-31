@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Announcements - Admin')}"></head>
+<body>
+<div class="main-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${adminName})}"></div>
+        <div class="page_header"><h1 class="page_title">Announcements</h1></div>
+        <div class="card">
+            <div class="card-header">Post New Announcement</div>
+            <div class="card-body">
+                <form method="post" action="/admin/announcements/add">
+                    <div class="form-group"><label>Title</label><input type="text" name="title" class="form-control" placeholder="Announcement title"></div>
+                    <div class="form-group"><label>Message *</label><textarea name="message" rows="3" class="form-control" placeholder="Type your announcement..." required></textarea></div>
+                    <div class="form-group"><label>Priority</label>
+                        <select name="priority" class="form-control">
+                            <option value="Low">Low</option>
+                            <option value="Normal" selected>Normal</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Broadcast</button>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">All Announcements</div>
+            <div class="card-body">
+                <div th:each="a : ${announcements}" class="announcement-item">
+                    <div class="announcement-header">
+                        <strong th:text="${a.title}"></strong>
+                        <span class="badge" th:classappend="${a.priority == 'Urgent' ? 'badge-danger' : (a.priority == 'High' ? 'badge-warning' : 'badge-info')}" th:text="${a.priority}"></span>
+                    </div>
+                    <p th:text="${a.message}"></p>
+                    <div class="announcement-meta">
+                        <span th:text="${a.createdAt != null ? #temporals.format(a.createdAt, 'dd MMM yyyy HH:mm') : ''}"></span>
+                        <a th:href="@{/admin/announcements/delete/{id}(id=${a.id})}" class="btn-danger btn-sm" onclick="return confirm('Delete?')">Delete</a>
+                    </div>
+                </div>
+                <p th:if="${announcements.isEmpty()}" class="text-center">No announcements yet</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

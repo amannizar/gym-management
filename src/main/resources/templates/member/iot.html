@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('IoT Devices - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet</a></li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}" class="active"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header">
+            <h1 class="page_title"><i class="fas fa-watch"></i> IoT Health Dashboard</h1>
+            <button onclick="openAddDevice()" class="btn-primary" style="margin-left:auto; padding:10px 24px; font-size:0.85rem;">
+                <i class="fas fa-plus"></i> Add Device
+            </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:24px;">
+            <div class="stat-card stat-green" style="padding:12px 16px;">
+                <div class="stat-icon" style="width:36px;height:36px;font-size:1rem;"><i class="fas fa-link"></i></div>
+                <div class="stat-info"><span class="stat-value" style="font-size:1.1rem;" id="device-count">0</span><span class="stat-label" style="font-size:0.7rem;">Devices</span></div>
+            </div>
+            <div class="stat-card stat-blue" style="padding:12px 16px;">
+                <div class="stat-icon" style="width:36px;height:36px;font-size:1rem;"><i class="fas fa-heartbeat"></i></div>
+                <div class="stat-info"><span class="stat-value" style="font-size:1.1rem;" id="hr-display">--</span><span class="stat-label" style="font-size:0.7rem;">Heart Rate</span></div>
+            </div>
+            <div class="stat-card stat-orange" style="padding:12px 16px;">
+                <div class="stat-icon" style="width:36px;height:36px;font-size:1rem;"><i class="fas fa-thermometer-half"></i></div>
+                <div class="stat-info"><span class="stat-value" style="font-size:1.1rem;" id="temp-display">--</span><span class="stat-label" style="font-size:0.7rem;">Temp C</span></div>
+            </div>
+            <div class="stat-card stat-cyan" style="padding:12px 16px;">
+                <div class="stat-icon" style="width:36px;height:36px;font-size:1rem;"><i class="fas fa-tint"></i></div>
+                <div class="stat-info"><span class="stat-value" style="font-size:1.1rem;" th:text="${water?.glasses ?: 0}">0</span><span class="stat-label" style="font-size:0.7rem;">Water</span></div>
+            </div>
+        </div>
+
+        <!-- Empty State or Connected Devices -->
+        <div id="empty-state" class="card" style="text-align:center; padding:60px 20px;">
+            <div style="width:80px; height:80px; border-radius:50%; background:rgba(255,215,0,0.08); display:flex; align-items:center; justify-content:center; margin:0 auto 20px;">
+                <i class="fas fa-watch" style="color:var(--gold); font-size:2rem;"></i>
+            </div>
+            <h2 style="color:var(--text-primary); margin:0 0 8px; font-size:1.3rem;">No Devices Connected</h2>
+            <p style="color:var(--text-muted); margin:0 0 24px; max-width:400px; margin-left:auto; margin-right:auto;">
+                Connect your smartwatch, fitness band, or health sensors to track your vitals in real time.
+            </p>
+            <button onclick="openAddDevice()" class="btn-primary" style="padding:14px 36px; font-size:1rem;">
+                <i class="fas fa-plus"></i> Add Your First Device
+            </button>
+        </div>
+
+        <!-- Connected Devices List (hidden by default) -->
+        <div id="connected-devices" style="display:none;"></div>
+
+        <!-- Body Data from Profile -->
+        <div class="card" style="margin-top:24px;">
+            <div class="card-header"><i class="fas fa-user"></i> Your Health Profile</div>
+            <div class="card-body">
+                <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div style="text-align:center; padding:16px; background:rgba(255,255,255,0.02); border-radius:var(--radius-md);">
+                        <div style="font-size:1.8rem; font-weight:800; color:var(--gold);" th:text="${member?.weightKg ?: '--'}">--</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Weight (kg)</div>
+                    </div>
+                    <div style="text-align:center; padding:16px; background:rgba(255,255,255,0.02); border-radius:var(--radius-md);">
+                        <div style="font-size:1.8rem; font-weight:800; color:var(--info);" th:text="${member?.heightCm ?: '--'}">--</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Height (cm)</div>
+                    </div>
+                    <div style="text-align:center; padding:16px; background:rgba(255,255,255,0.02); border-radius:var(--radius-md);">
+                        <div style="font-size:1.8rem; font-weight:800; color:var(--success);">22.1</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">BMI</div>
+                    </div>
+                    <div style="text-align:center; padding:16px; background:rgba(255,255,255,0.02); border-radius:var(--radius-md);">
+                        <div style="font-size:1.8rem; font-weight:800; color:var(--warning);" th:text="${member?.membershipType ?: 'Monthly'}">General</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Membership</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="card" style="margin-top:20px;">
+            <div class="card-header"><i class="fas fa-history"></i> Recent Activity</div>
+            <div class="card-body" style="padding:0;">
+                <div style="padding:16px 20px;">
+                    <div th:each="w, iterStat : ${recentWorkouts}" th:if="${iterStat.index < 5}" style="display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border);">
+                        <div style="width:36px; height:36px; border-radius:10px; background:rgba(255,215,0,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i class="fas fa-dumbbell" style="color:var(--gold); font-size:0.8rem;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:600; font-size:0.85rem;" th:text="${w.exerciseName}">Exercise</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);" th:text="${w.muscleGroup + ' - ' + w.caloriesBurned + ' cal - ' + w.durationMin + ' min'}">Details</div>
+                        </div>
+                        <div style="margin-left:auto; font-size:0.75rem; color:var(--text-muted);" th:text="${w.logDate}">Date</div>
+                    </div>
+                    <div th:if="${recentWorkouts == null || recentWorkouts.isEmpty()}" style="text-align:center; padding:20px; color:var(--text-muted);">No activity yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Device Modal -->
+<div class="modal-overlay" id="addDeviceModal">
+    <div class="modal-box" style="max-width:520px;">
+        <div style="text-align:center; margin-bottom:24px;">
+            <div style="width:64px; height:64px; border-radius:50%; background:rgba(255,215,0,0.1); display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+                <i class="fas fa-plus-circle" style="color:var(--gold); font-size:1.8rem;"></i>
+            </div>
+            <h3 style="margin:0;">Add New Device</h3>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin:4px 0 0;">Select a device to connect</p>
+        </div>
+
+        <div id="device-options" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="device-option" onclick="connectDevice('Smartwatch')">
+                <i class="fas fa-clock" style="color:var(--cyan); font-size:1.5rem;"></i>
+                <strong>Smartwatch</strong>
+                <span>Apple Watch, Fitbit, Garmin</span>
+            </div>
+            <div class="device-option" onclick="connectDevice('Fitness Band')">
+                <i class="fas fa-heartbeat" style="color:var(--danger); font-size:1.5rem;"></i>
+                <strong>Fitness Band</strong>
+                <span>Mi Band, Honor Band, Samsung</span>
+            </div>
+            <div class="device-option" onclick="connectDevice('Smart Scale')">
+                <i class="fas fa-weight" style="color:var(--success); font-size:1.5rem;"></i>
+                <strong>Smart Scale</strong>
+                <span>Weight, BMI, Body Fat</span>
+            </div>
+            <div class="device-option" onclick="connectDevice('BP Monitor')">
+                <i class="fas fa-chart-bar" style="color:var(--purple); font-size:1.5rem;"></i>
+                <strong>BP Monitor</strong>
+                <span>Blood Pressure Sensor</span>
+            </div>
+            <div class="device-option" onclick="connectDevice('Pulse Oximeter')">
+                <i class="fas fa-lungs" style="color:var(--info); font-size:1.5rem;"></i>
+                <strong>Pulse Oximeter</strong>
+                <span>Blood Oxygen SpO2</span>
+            </div>
+            <div class="device-option" onclick="connectDevice('Thermometer')">
+                <i class="fas fa-thermometer-half" style="color:var(--warning); font-size:1.5rem;"></i>
+                <strong>Thermometer</strong>
+                <span>Body Temperature</span>
+            </div>
+        </div>
+
+        <div id="connect-progress" style="display:none; text-align:center; padding:20px 0;">
+            <div style="width:50px; height:50px; border-radius:50%; border:3px solid var(--gold); border-top-color:transparent; animation:spin 1s linear infinite; margin:0 auto 16px;"></div>
+            <p style="color:var(--gold); font-weight:600;" id="connect-status">Scanning...</p>
+            <p style="color:var(--text-muted); font-size:0.8rem;" id="connect-sub">Enable Bluetooth</p>
+        </div>
+
+        <div class="modal-close" onclick="closeAddDevice()" style="margin-top:12px;">Close</div>
+    </div>
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+.device-option {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:18px 12px; border-radius:var(--radius-md);
+    border:1px solid var(--border); background:rgba(255,255,255,0.02);
+    cursor:pointer; transition:all 0.3s; text-align:center;
+}
+.device-option:hover { border-color:var(--gold); background:rgba(255,215,0,0.04); transform:translateY(-2px); }
+.device-option strong { font-size:0.85rem; color:var(--text-primary); }
+.device-option span { font-size:0.7rem; color:var(--text-muted); }
+.connected-card {
+    border:1px solid rgba(0,230,118,0.3) !important;
+    background:rgba(0,230,118,0.03) !important;
+}
+.connected-card .status-dot { width:8px; height:8px; border-radius:50%; background:var(--success); display:inline-block; box-shadow:0 0 6px var(--success); }
+.connected-card .status-text { font-size:0.75rem; color:var(--success); }
+.remove-btn {
+    background:none; border:1px solid var(--border); border-radius:8px;
+    color:var(--text-muted); padding:6px 10px; cursor:pointer; font-size:0.8rem; transition:all 0.3s;
+}
+.remove-btn:hover { border-color:var(--danger); color:var(--danger); }
+</style>
+
+<script>
+let devices = [];
+
+function openAddDevice() {
+    document.getElementById('addDeviceModal').classList.add('active');
+    document.getElementById('device-options').style.display = 'grid';
+    document.getElementById('connect-progress').style.display = 'none';
+}
+function closeAddDevice() { document.getElementById('addDeviceModal').classList.remove('active'); }
+
+function connectDevice(type) {
+    document.getElementById('device-options').style.display = 'none';
+    document.getElementById('connect-progress').style.display = 'block';
+    document.getElementById('connect-status').textContent = 'Scanning for ' + type + '...';
+    document.getElementById('connect-sub').textContent = 'Enable Bluetooth on your device';
+    setTimeout(() => {
+        document.getElementById('connect-status').textContent = 'Found! Pairing...';
+        document.getElementById('connect-sub').textContent = type + ' detected nearby';
+    }, 1200);
+    setTimeout(() => {
+        document.getElementById('connect-status').textContent = 'Connected!';
+        document.getElementById('connect-sub').textContent = 'Syncing data...';
+    }, 2400);
+    setTimeout(() => {
+        devices.push({ type: type, time: new Date().toLocaleTimeString() });
+        closeAddDevice();
+        renderDevices();
+        showToast(type + ' connected!');
+    }, 3200);
+}
+
+function removeDevice(idx) {
+    const name = devices[idx].type;
+    devices.splice(idx, 1);
+    renderDevices();
+    showToast(name + ' disconnected');
+}
+
+function renderDevices() {
+    document.getElementById('device-count').textContent = devices.length;
+    const empty = document.getElementById('empty-state');
+    const list = document.getElementById('connected-devices');
+    if (devices.length === 0) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        document.getElementById('hr-display').textContent = '--';
+        document.getElementById('temp-display').textContent = '--';
+        return;
+    }
+    empty.style.display = 'none';
+    list.style.display = 'block';
+
+    let html = '';
+    devices.forEach((d, i) => {
+        const icons = { 'Smartwatch': 'fa-clock', 'Fitness Band': 'fa-heartbeat', 'Smart Scale': 'fa-weight', 'BP Monitor': 'fa-chart-bar', 'Pulse Oximeter': 'fa-lungs', 'Thermometer': 'fa-thermometer-half' };
+        const colors = { 'Smartwatch': 'var(--cyan)', 'Fitness Band': 'var(--danger)', 'Smart Scale': 'var(--success)', 'BP Monitor': 'var(--purple)', 'Pulse Oximeter': 'var(--info)', 'Thermometer': 'var(--warning)' };
+        const metrics = {
+            'Smartwatch': 'Heart Rate, Steps, Calories',
+            'Fitness Band': 'Heart Rate, Sleep, Steps',
+            'Smart Scale': 'Weight, BMI, Body Fat',
+            'BP Monitor': 'Systolic/Diastolic, Pulse',
+            'Pulse Oximeter': 'Blood Oxygen SpO2 %',
+            'Thermometer': 'Body Temperature C'
+        };
+        const val = d.type === 'Smartwatch' || d.type === 'Fitness Band' ? '72 BPM' : d.type === 'Thermometer' ? '36.6 C' : d.type === 'Pulse Oximeter' ? '98%' : d.type === 'BP Monitor' ? '120/80' : d.type === 'Smart Scale' ? (document.querySelector('[th\\:text]')?.textContent || '--') : '--';
+        html += '<div class="card connected-card" style="margin-bottom:12px;"><div style="display:flex; align-items:center; justify-content:space-between;"><div style="display:flex; align-items:center; gap:14px;"><div style="width:48px; height:48px; border-radius:14px; background:rgba(0,230,118,0.1); display:flex; align-items:center; justify-content:center;"><i class="fas ' + (icons[d.type] || 'fa-watch') + '" style="color:' + (colors[d.type] || 'var(--gold)') + '; font-size:1.2rem;"></i></div><div><h3 style="margin:0; font-size:1rem;">' + d.type + '</h3><div style="display:flex; align-items:center; gap:6px;"><span class="status-dot"></span><span class="status-text">Connected at ' + d.time + '</span></div><div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">Tracks: ' + (metrics[d.type] || 'Health Data') + '</div></div></div><button onclick="removeDevice(' + i + ')" class="remove-btn"><i class="fas fa-times"></i> Remove</button></div></div>';
+    });
+    list.innerHTML = html;
+
+    if (devices.some(d => d.type === 'Smartwatch' || d.type === 'Fitness Band')) {
+        document.getElementById('hr-display').textContent = '72';
+        setInterval(() => {
+            const el = document.getElementById('hr-display');
+            if (el) el.textContent = (70 + Math.floor(Math.random() * 6));
+        }, 3000);
+    }
+    if (devices.some(d => d.type === 'Thermometer')) {
+        document.getElementById('temp-display').textContent = '36.6';
+    }
+}
+
+function showToast(msg) {
+    const t = document.createElement('div');
+    t.style.cssText = 'position:fixed;top:20px;right:20px;padding:14px 24px;border-radius:12px;font-weight:600;font-size:0.9rem;z-index:9999;color:#000;background:var(--success);box-shadow:0 4px 20px rgba(0,0,0,0.3);animation:fadeIn 0.3s;';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+}
+
+document.getElementById('addDeviceModal').addEventListener('click', function(e) { if (e.target === this) closeAddDevice(); });
+</script>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

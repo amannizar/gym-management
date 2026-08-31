@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Equipment - Admin')}"></head>
+<body>
+<div class="main-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${adminName})}"></div>
+        <div class="page_header"><h1 class="page_title">Equipment Management</h1></div>
+        <div class="card">
+            <div class="card-header">Add Equipment</div>
+            <div class="card-body">
+                <form method="post" action="/admin/equipment/add" class="inline-form">
+                    <input type="text" name="name" placeholder="Equipment Name *" required>
+                    <input type="text" name="category" placeholder="Category (e.g. Cardio)">
+                    <select name="status">
+                        <option value="Active">Active</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Broken">Broken</option>
+                        <option value="Retired">Retired</option>
+                    </select>
+                    <input type="date" name="purchaseDate" placeholder="Purchase Date">
+                    <input type="date" name="lastMaintenance" placeholder="Last Maintenance">
+                    <input type="date" name="nextMaintenance" placeholder="Next Maintenance">
+                    <input type="number" name="quantity" value="1" min="1" placeholder="Qty">
+                    <input type="text" name="notes" placeholder="Notes">
+                    <button type="submit" class="btn-primary">Add</button>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Equipment List</div>
+            <div class="card-body">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Status</th><th>Qty</th><th>Last Maint.</th><th>Next Maint.</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="e : ${equipmentList}">
+                            <td th:text="${e.id}"></td>
+                            <td th:text="${e.name}"></td>
+                            <td th:text="${e.category}"></td>
+                            <td><span class="badge" th:classappend="${e.status == 'Active' ? 'badge-success' : (e.status == 'Maintenance' ? 'badge-warning' : (e.status == 'Broken' ? 'badge-danger' : 'badge-muted'))}" th:text="${e.status}"></span></td>
+                            <td th:text="${e.quantity}"></td>
+                            <td th:text="${e.lastMaintenance != null ? #temporals.format(e.lastMaintenance, 'dd MMM yyyy') : '-'}"></td>
+                            <td th:text="${e.nextMaintenance != null ? #temporals.format(e.nextMaintenance, 'dd MMM yyyy') : '-'}"></td>
+                            <td><a th:href="@{/admin/equipment/delete/{id}(id=${e.id})}" class="btn-danger btn-sm" onclick="return confirm('Delete?')">Delete</a></td>
+                        </tr>
+                        <tr th:if="${equipmentList.isEmpty()}"><td colspan="8" class="text-center">No equipment found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

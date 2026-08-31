@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Health Declaration - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet</a></li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}" class="active"><i class="fas fa-heartbeat"></i> Health Declaration</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-heartbeat"></i> Health Declaration</h1></div>
+        <div class="card">
+            <div class="card-header">Medical & Fitness Information</div>
+            <div class="card-body">
+                <form method="post" action="/member/health-declaration/save">
+                    <div class="form-row">
+                        <div class="form-group checkbox-group"><label><input type="checkbox" name="hasHeartCondition" th:checked="${declaration != null && declaration.hasHeartCondition}"> Heart Condition</label></div>
+                        <div class="form-group checkbox-group"><label><input type="checkbox" name="hasDiabetes" th:checked="${declaration != null && declaration.hasDiabetes}"> Diabetes</label></div>
+                        <div class="form-group checkbox-group"><label><input type="checkbox" name="hasAsthma" th:checked="${declaration != null && declaration.hasAsthma}"> Asthma</label></div>
+                        <div class="form-group checkbox-group"><label><input type="checkbox" name="hasJointProblems" th:checked="${declaration != null && declaration.hasJointProblems}"> Joint Problems</label></div>
+                    </div>
+                    <div class="form-group"><label>Medications</label><textarea name="medications" rows="2" class="form-control" placeholder="List any medications you take" th:text="${declaration != null ? declaration.medications : ''}"></textarea></div>
+                    <div class="form-group"><label>Allergies</label><textarea name="allergies" rows="2" class="form-control" placeholder="List any allergies" th:text="${declaration != null ? declaration.allergies : ''}"></textarea></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Fitness Goal</label><input type="text" name="fitnessGoal" class="form-control" placeholder="e.g. Lose 10kg, Build muscle" th:value="${declaration != null ? declaration.fitnessGoal : ''}"></div>
+                        <div class="form-group"><label>Activity Level</label>
+                            <select name="activityLevel" class="form-control">
+                                <option value="Sedentary" th:selected="${declaration != null && declaration.activityLevel == 'Sedentary'}">Sedentary</option>
+                                <option value="Light" th:selected="${declaration != null && declaration.activityLevel == 'Light'}">Light</option>
+                                <option value="Moderate" th:selected="${declaration != null && declaration.activityLevel == 'Moderate'}">Moderate</option>
+                                <option value="Active" th:selected="${declaration != null && declaration.activityLevel == 'Active'}">Active</option>
+                                <option value="Very Active" th:selected="${declaration != null && declaration.activityLevel == 'Very Active'}">Very Active</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Declaration</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

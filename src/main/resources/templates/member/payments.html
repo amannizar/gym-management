@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Payments - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet</a></li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/payments}" class="active"><i class="fas fa-credit-card"></i> Payments</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-credit-card"></i> My Payments</h1></div>
+        <div class="card">
+            <div class="card-header">Payment History</div>
+            <div class="card-body">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Amount</th><th>Type</th><th>Description</th><th>Status</th><th>Due Date</th><th>Paid Date</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td th:text="${p.id}"></td>
+                            <td>₹<span th:text="${p.amount}"></span></td>
+                            <td th:text="${p.paymentType}"></td>
+                            <td th:text="${p.description}"></td>
+                            <td><span class="badge" th:classappend="${p.status == 'Paid' ? 'badge-success' : (p.status == 'Pending' ? 'badge-warning' : 'badge-danger')}" th:text="${p.status}"></span></td>
+                            <td th:text="${p.dueDate != null ? #temporals.format(p.dueDate, 'dd MMM yyyy') : '-'}"></td>
+                            <td th:text="${p.paidDate != null ? #temporals.format(p.paidDate, 'dd MMM yyyy') : '-'}"></td>
+                        </tr>
+                        <tr th:if="${payments.isEmpty()}"><td colspan="7" class="text-center">No payments found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

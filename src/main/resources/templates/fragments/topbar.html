@@ -1,0 +1,13 @@
+<header th:fragment="topbar(name)" class="topbar">
+    <div class="toggle-sidebar" id="sidebarToggle"><i class="fas fa-bars"></i></div>
+    <div class="topbar-right">
+        <span class="current-date"><i class="far fa-calendar"></i> <span th:text="${#temporals.format(T(java.time.LocalDate).now(), 'dd MMM yyyy')}"></span></span>
+        <div class="user-profile">
+            <div class="avatar" th:text="${name != null ? name.substring(0,1).toUpperCase() : 'A'}">A</div>
+            <div class="user-info">
+                <span class="name" th:text="${name}">Admin</span>
+                <span class="role">Administrator</span>
+            </div>
+        </div>
+    </div>
+</header>

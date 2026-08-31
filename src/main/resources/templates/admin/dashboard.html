@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Dashboard - Admin')}"></head>
+<body>
+<div class="main-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${adminName})}"></div>
+        <div class="page_header"><h1 class="page_title">Dashboard Overview</h1></div>
+        <div class="stats-grid">
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${totalMembers}">0</span><span class="stat-label">Total Members</span></div>
+            </div>
+            <div class="stat-card stat-blue">
+                <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                <div class="stat-info"><span class="stat-value">₹<span th:text="${#numbers.formatDecimal(revenue,0,0)}">0</span></span><span class="stat-label">Total Revenue</span></div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="fas fa-crown"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${vipMembers}">0</span><span class="stat-label">VIP Members</span></div>
+            </div>
+            <div class="stat-card stat-purple">
+                <div class="stat-icon"><i class="fas fa-cogs"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${activeEquipment}">0</span><span class="stat-label">Active Equipment</span></div>
+            </div>
+            <div class="stat-card stat-red">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${todayAttendance}">0</span><span class="stat-label">Today's Attendance</span></div>
+            </div>
+            <div class="stat-card stat-teal">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${overduePayments}">0</span><span class="stat-label">Overdue Payments</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Quick Actions</div>
+            <div class="card-body">
+                <div class="quick-actions">
+                    <a th:href="@{/register}" class="quick-action-btn qa-orange"><span class="qa-icon"><i class="fas fa-user-plus"></i></span> Register Member</a>
+                    <a th:href="@{/admin/members}" class="quick-action-btn qa-blue"><span class="qa-icon"><i class="fas fa-users"></i></span> View Members</a>
+                    <a th:href="@{/admin/trainers}" class="quick-action-btn qa-green"><span class="qa-icon"><i class="fas fa-user-ninja"></i></span> Trainers</a>
+                    <a th:href="@{/admin/equipment}" class="quick-action-btn qa-purple"><span class="qa-icon"><i class="fas fa-cogs"></i></span> Equipment</a>
+                    <a th:href="@{/admin/attendance}" class="quick-action-btn qa-red"><span class="qa-icon"><i class="fas fa-calendar-check"></i></span> Attendance</a>
+                    <a th:href="@{/admin/payments}" class="quick-action-btn qa-teal"><span class="qa-icon"><i class="fas fa-credit-card"></i></span> Payments</a>
+                </div>
+            </div>
+        </div>
+        <div class="card" th:if="${latestAnnouncement}">
+            <div class="card-header"><i class="fas fa-bullhorn"></i> Latest Announcement</div>
+            <div class="card-body"><p th:text="${latestAnnouncement.message}"></p></div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

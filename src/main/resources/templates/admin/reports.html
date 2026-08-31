@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Reports - Admin')}"></head>
+<body>
+<div class="main-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${adminName})}"></div>
+        <div class="page_header"><h1 class="page_title">Reports & Analytics</h1></div>
+        <div class="stats-grid">
+            <div class="stat-card stat-orange"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><span class="stat-value" th:text="${totalMembers}">0</span><span class="stat-label">Total Members</span></div></div>
+            <div class="stat-card stat-green"><div class="stat-icon"><i class="fas fa-rupee-sign"></i></div><div class="stat-info"><span class="stat-value">₹<span th:text="${#numbers.formatDecimal(totalRevenue,0,0)}">0</span></span><span class="stat-label">Total Revenue</span></div></div>
+            <div class="stat-card stat-blue"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><span class="stat-value">₹<span th:text="${#numbers.formatDecimal(pendingRevenue,0,0)}">0</span></span><span class="stat-label">Pending Revenue</span></div></div>
+        </div>
+        <div class="card">
+            <div class="card-header">Member List</div>
+            <div class="card-body">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Membership</th><th>Start Date</th><th>End Date</th><th>BMI</th></tr></thead>
+                    <tbody>
+                        <tr th:each="m : ${members}"><td th:text="${m.id}"></td><td th:text="${m.name}"></td><td th:text="${m.email}"></td><td th:text="${m.membershipType}"></td><td th:text="${m.startDate}"></td><td th:text="${m.endDate}"></td><td th:text="${m.bmi}"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Payment History</div>
+            <div class="card-body">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Member</th><th>Amount</th><th>Type</th><th>Status</th><th>Due Date</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${payments}"><td th:text="${p.id}"></td><td th:text="${p.memberName}"></td><td>₹<span th:text="${p.amount}"></span></td><td th:text="${p.paymentType}"></td><td th:text="${p.status}"></td><td th:text="${p.dueDate}"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Attendance Records</div>
+            <div class="card-body">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Member ID</th><th>Check In</th><th>Check Out</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                        <tr th:each="a : ${attendance}"><td th:text="${a.id}"></td><td th:text="${a.memberId}"></td><td th:text="${a.checkInTime}"></td><td th:text="${a.checkOutTime}"></td><td th:text="${a.status}"></td><td th:text="${a.date}"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Workout Log - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet</a></li>
+            <li><a th:href="@{/member/workout}" class="active"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-dumbbell"></i> Workout Log</h1></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div class="stats-grid">
+            <div class="stat-card stat-green"><div class="stat-icon"><i class="fas fa-fire"></i></div><div class="stat-info"><span class="stat-value" th:text="${totalCaloriesBurned}">0</span><span class="stat-label">Calories Burned Today</span></div></div>
+        </div>
+
+        <!-- Exercise Library (Browse by muscle group) -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-book-open"></i> Exercise Library — Browse by muscle group</div>
+            <div class="card-body">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+                    <button onclick="loadGroup('Chest')" class="lib-btn lib-chest" id="btn-Chest"><i class="fas fa-heart"></i> Chest</button>
+                    <button onclick="loadGroup('Back')" class="lib-btn lib-back" id="btn-Back"><i class="fas fa-arrows-alt-v"></i> Back</button>
+                    <button onclick="loadGroup('Legs')" class="lib-btn lib-legs" id="btn-Legs"><i class="fas fa-walking"></i> Legs</button>
+                    <button onclick="loadGroup('Shoulders')" class="lib-btn lib-shoulders" id="btn-Shoulders"><i class="fas fa-child"></i> Shoulders</button>
+                    <button onclick="loadGroup('Arms')" class="lib-btn lib-arms" id="btn-Arms"><i class="fas fa-hand-rock"></i> Arms</button>
+                    <button onclick="loadGroup('Core')" class="lib-btn lib-core" id="btn-Core"><i class="fas fa-bullseye"></i> Core</button>
+                    <button onclick="loadGroup('Cardio')" class="lib-btn lib-cardio" id="btn-Cardio"><i class="fas fa-running"></i> Cardio</button>
+                </div>
+                <div id="group-info" style="display:none; padding: 14px 18px; background: rgba(255,215,0,0.08); border-radius: var(--radius-md); border: 1px solid var(--border-gold); margin-bottom: 16px;">
+                    <span style="color: var(--gold); font-weight: 700;" id="group-info-text"></span>
+                </div>
+                <div id="exercise-list" style="display: none;">
+                    <table class="data-table">
+                        <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Cal/min</th><th>Tip</th><th></th></tr></thead>
+                        <tbody id="exercise-tbody"></tbody>
+                    </table>
+                </div>
+                <p id="no-group-msg" style="color: var(--text-muted); font-size: 0.9rem;">👆 Click a muscle group above to see available exercises</p>
+            </div>
+        </div>
+
+        <!-- Log Exercise Form -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-plus-circle"></i> Log Exercise</div>
+            <div class="card-body">
+                <form method="post" action="/member/workout/add">
+                    <div class="form-row">
+                        <div class="form-group" style="flex:2;"><label>Exercise *</label>
+                            <select id="exerciseName" name="exerciseName" onchange="onExerciseSelect()" required style="width:100%; padding: 14px 16px; background: #0a0a14; border: 1px solid var(--border); color: var(--text-primary); border-radius: var(--radius-md); font-size: 0.9rem;">
+                                <option value="">-- Select exercise --</option>
+                            </select>
+                        </div>
+                        <input type="hidden" id="muscleGroup" name="muscleGroup" value="">
+                    </div>
+                    <!-- Exercise Info Card (shown when exercise is selected) -->
+                    <div id="exercise-info" style="display:none; padding: 16px 20px; margin: 12px 0; background: rgba(0,240,255,0.06); border: 1px solid rgba(0,240,255,0.2); border-radius: var(--radius-md);">
+                        <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center;">
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Muscle Hit</span><br><strong style="color:var(--cyan);" id="info-muscle">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Calories/min</span><br><strong style="color:var(--gold);" id="info-calmin">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Suggested Sets</span><br><strong style="color:var(--text-primary);" id="info-sets">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Suggested Reps</span><br><strong style="color:var(--text-primary);" id="info-reps">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Est. Calories (15 min)</span><br><strong style="color:var(--success);font-size:1.1rem;" id="info-estcal">-</strong></div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Sets</label><input type="number" id="sets" name="sets" placeholder="Sets" min="0" step="1"></div>
+                        <div class="form-group"><label>Reps</label><input type="number" id="reps" name="reps" placeholder="Reps" min="0" step="1"></div>
+                        <div class="form-group"><label>Weight (kg)</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustWeight(-2.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="number" id="weightKg" name="weightKg" placeholder="0" min="0" step="2.5" style="text-align:center;width:100px;">
+                                <button type="button" onclick="adjustWeight(2.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>Duration (min)</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustDuration(-5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="number" id="durationMin" name="durationMin" placeholder="Min" min="1" step="1" oninput="calcCalories()" style="text-align:center;width:80px;">
+                                <button type="button" onclick="adjustDuration(5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>Calories (auto)</label><input type="number" id="caloriesBurned" name="caloriesBurned" placeholder="Auto" readonly style="opacity:0.7;"></div>
+                        <div class="form-group"><label>Date</label><input type="date" id="logDate" name="logDate"></div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top: 8px;"><i class="fas fa-check"></i> Log Exercise</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Workout History -->
+        <div class="card">
+            <div class="card-header">Workout History</div>
+            <div class="card-body" style="padding: 0;">
+                <table class="data-table">
+                    <thead><tr><th>Exercise</th><th>Muscle</th><th>Sets</th><th>Reps</th><th>Weight</th><th>Duration</th><th>Calories</th><th>Date</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="w : ${workoutLogs}">
+                            <td><strong th:text="${w.exerciseName}"></strong></td>
+                            <td><span class="badge badge-info" th:text="${w.muscleGroup}"></span></td>
+                            <td th:text="${w.sets}"></td>
+                            <td th:text="${w.reps}"></td>
+                            <td th:text="${w.weightKg > 0 ? w.weightKg + ' kg' : '-'}"></td>
+                            <td th:text="${w.durationMin > 0 ? w.durationMin + ' min' : '-'}"></td>
+                            <td><span class="badge badge-success" th:text="${w.caloriesBurned}"></span></td>
+                            <td th:text="${w.logDate}"></td>
+                            <td><a th:href="@{/member/workout/delete/{id}(id=${w.id})}" class="btn-danger btn-sm" onclick="return confirm('Delete?')">Delete</a></td>
+                        </tr>
+                        <tr th:if="${workoutLogs.isEmpty()}"><td colspan="9" class="text-center">No workouts logged yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.lib-btn { padding: 12px 22px; border: 2px solid; border-radius: var(--radius-md); font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.lib-chest { background: #1a0808; color: #ff6b6b; border-color: #ff6b6b; }
+.lib-chest:hover, .lib-chest.active { background: #ff6b6b; color: #fff; box-shadow: 0 0 20px rgba(255,107,107,0.4); }
+.lib-back { background: #0a0818; color: #7c83ff; border-color: #7c83ff; }
+.lib-back:hover, .lib-back.active { background: #7c83ff; color: #fff; box-shadow: 0 0 20px rgba(124,131,255,0.4); }
+.lib-legs { background: #081a0a; color: #51cf66; border-color: #51cf66; }
+.lib-legs:hover, .lib-legs.active { background: #51cf66; color: #fff; box-shadow: 0 0 20px rgba(81,207,102,0.4); }
+.lib-shoulders { background: #1a1508; color: #ffd43b; border-color: #ffd43b; }
+.lib-shoulders:hover, .lib-shoulders.active { background: #ffd43b; color: #000; box-shadow: 0 0 20px rgba(255,212,59,0.4); }
+.lib-arms { background: #180a1a; color: #da77f2; border-color: #da77f2; }
+.lib-arms:hover, .lib-arms.active { background: #da77f2; color: #fff; box-shadow: 0 0 20px rgba(218,119,242,0.4); }
+.lib-core { background: #1a1208; color: #ff922b; border-color: #ff922b; }
+.lib-core:hover, .lib-core.active { background: #ff922b; color: #fff; box-shadow: 0 0 20px rgba(255,146,43,0.4); }
+.lib-cardio { background: #0a1a18; color: #3bc9db; border-color: #3bc9db; }
+.lib-cardio:hover, .lib-cardio.active { background: #3bc9db; color: #fff; box-shadow: 0 0 20px rgba(59,201,219,0.4); }
+</style>
+<script>
+let allExercises = [];
+let currentCalPerMin = 0;
+// Load ALL exercises into the SELECT dropdown on page load
+window.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/library/exercises').then(r => r.json()).then(data => { allExercises = data; populateSelect(); });
+    // Auto-fill today's date
+    document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+});
+function populateSelect() {
+    const sel = document.getElementById('exerciseName');
+    const groups = {};
+    allExercises.forEach(ex => {
+        if (!groups[ex.muscleGroup]) groups[ex.muscleGroup] = [];
+        groups[ex.muscleGroup].push(ex);
+    });
+    sel.innerHTML = '<option value="">-- Select exercise --</option>';
+    Object.keys(groups).forEach(group => {
+        const og = document.createElement('optgroup');
+        og.label = group;
+        groups[group].forEach(ex => {
+            const opt = document.createElement('option');
+            opt.value = ex.name;
+            opt.textContent = ex.name;
+            opt.setAttribute('data-muscle', ex.muscleGroup);
+            opt.setAttribute('data-calmin', ex.caloriesPerMin);
+            opt.setAttribute('data-sets', ex.sets);
+            opt.setAttribute('data-reps', ex.reps);
+            og.appendChild(opt);
+        });
+        sel.appendChild(og);
+    });
+}
+function onExerciseSelect() {
+    const sel = document.getElementById('exerciseName');
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt || !opt.value) { document.getElementById('exercise-info').style.display = 'none'; return; }
+    const muscle = opt.getAttribute('data-muscle');
+    const calMin = parseInt(opt.getAttribute('data-calmin'));
+    const sets = opt.getAttribute('data-sets');
+    const reps = opt.getAttribute('data-reps');
+    currentCalPerMin = calMin;
+    document.getElementById('muscleGroup').value = muscle;
+    document.getElementById('sets').value = sets.split('-')[0];
+    document.getElementById('reps').value = reps;
+    document.getElementById('info-muscle').textContent = muscle;
+    document.getElementById('info-calmin').textContent = calMin + ' cal/min';
+    document.getElementById('info-sets').textContent = sets;
+    document.getElementById('info-reps').textContent = reps;
+    document.getElementById('info-estcal').textContent = (calMin * 15) + ' cal (15 min)';
+    document.getElementById('exercise-info').style.display = 'block';
+    calcCalories();
+}
+function calcCalories() {
+    const dur = parseInt(document.getElementById('durationMin').value) || 0;
+    const cal = currentCalPerMin * dur;
+    document.getElementById('caloriesBurned').value = cal > 0 ? cal : '';
+    if (dur > 0 && currentCalPerMin > 0) {
+        document.getElementById('info-estcal').textContent = cal + ' cal (' + dur + ' min)';
+    }
+}
+function loadGroup(group) {
+    document.querySelectorAll('.lib-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + group).classList.add('active');
+    document.getElementById('no-group-msg').style.display = 'none';
+    document.getElementById('group-info').style.display = 'block';
+    document.getElementById('group-info-text').textContent = group + ' — ' + getMuscleTips(group);
+    fetch('/api/library/exercises/' + group).then(r => r.json()).then(exercises => {
+        const tbody = document.getElementById('exercise-tbody');
+        const list = document.getElementById('exercise-list');
+        tbody.innerHTML = '';
+        if (exercises.length === 0) { list.style.display = 'none'; return; }
+        list.style.display = 'block';
+        exercises.forEach(ex => {
+            const tr = document.createElement('tr');
+            tr.style.cursor = 'pointer';
+            tr.onmouseover = function() { this.style.background = 'rgba(255,215,0,0.08)'; };
+            tr.onmouseout = function() { this.style.background = ''; };
+            tr.onclick = function() { selectFromTable(ex); };
+            tr.innerHTML = `<td><strong style="color:var(--text-primary)">${ex.name}</strong></td><td style="color:var(--text-muted)">${ex.sets}</td><td style="color:var(--text-muted)">${ex.reps}</td><td style="color:var(--gold);font-weight:600">${ex.caloriesPerMin} cal/min</td><td style="color:var(--text-muted);font-size:0.8rem">${ex.tip}</td><td><span style="color:var(--gold);font-size:0.8rem">✦ Select</span></td>`;
+            tbody.appendChild(tr);
+        });
+    });
+}
+function selectFromTable(ex) {
+    const sel = document.getElementById('exerciseName');
+    for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === ex.name) { sel.selectedIndex = i; break; }
+    }
+    onExerciseSelect();
+    document.getElementById('exerciseName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function adjustDuration(delta) {
+    const input = document.getElementById('durationMin');
+    let val = parseInt(input.value) || 0;
+    val = Math.max(1, val + delta);
+    input.value = val;
+    calcCalories();
+}
+function adjustWeight(delta) {
+    const input = document.getElementById('weightKg');
+    let val = parseFloat(input.value) || 0;
+    val = Math.max(0, Math.round((val + delta) * 10) / 10);
+    input.value = val;
+}
+function getMuscleTips(g) {
+    const tips = { 'Chest': 'Push exercises — chest, front delts, triceps', 'Back': 'Pull exercises — lats, traps, rear delts', 'Legs': 'Lower body — quads, hamstrings, glutes, calves', 'Shoulders': 'Overhead & lateral — all delt heads, traps', 'Arms': 'Biceps & triceps isolation', 'Core': 'Abs, obliques, lower back stability', 'Cardio': 'Heart & endurance — full body fat burn' };
+    return tips[g] || '';
+}
+</script>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

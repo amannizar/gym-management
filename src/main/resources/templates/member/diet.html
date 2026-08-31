@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Diet & Calories - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}" class="active"><i class="fas fa-utensils"></i> Diet & Calories</a></li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-utensils"></i> Diet & Calorie Tracker</h1></div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <div class="stats-grid">
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" th:text="${totalCaloriesToday}">0</span>
+                    <span class="stat-label">Calories Today</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food Library -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-book-open"></i> Food Library</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Meal Type</label>
+                        <select id="mealTypeSelect" onchange="loadFoods()">
+                            <option value="">Select Meal</option>
+                            <option value="Breakfast">🌅 Breakfast</option>
+                            <option value="Lunch">☀️ Lunch</option>
+                            <option value="Dinner">🌙 Dinner</option>
+                            <option value="Snacks">🍿 Snacks</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Diet Type</label>
+                        <select id="dietTypeSelect" onchange="loadFoods()">
+                            <option value="All">All Diets</option>
+                            <option value="Veg">🟢 Veg</option>
+                            <option value="Non-Veg">🔴 Non-Veg</option>
+                            <option value="Egg">🟡 Egg</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Food SELECT dropdown -->
+                <div id="food-select-area" style="display:none; margin-top: 16px;">
+                    <label style="color:var(--text-muted);font-weight:500;font-size:0.85rem;display:block;margin-bottom:8px;">Choose a food item:</label>
+                    <select id="foodSelect" onchange="onFoodSelect()">
+                        <option value="">-- Select food --</option>
+                    </select>
+                    <!-- Food Info Card -->
+                    <div id="food-info" style="display:none; margin-top: 16px; padding: 16px 20px; background: rgba(0,230,118,0.06); border: 1px solid rgba(0,230,118,0.2); border-radius: var(--radius-md);">
+                        <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:center;">
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Calories</span><br><strong style="color:var(--gold);font-size:1.2rem;" id="food-cal">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Protein</span><br><strong style="color:var(--success);" id="food-protein">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Carbs</span><br><strong style="color:var(--info);" id="food-carbs">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Fat</span><br><strong style="color:var(--warning);" id="food-fat">-</strong></div>
+                            <div><span style="color:var(--text-muted);font-size:0.8rem;">Type</span><br><strong id="food-diet-badge">-</strong></div>
+                            <div style="margin-left:auto;"><a href="#" id="food-order-btn" onclick="event.preventDefault();orderFood();" style="color:var(--gold);font-weight:700;font-size:0.9rem;">Order on Swiggy/Zomato 🛒</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Log Meal Form (meal type auto-filled from library) -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-plus-circle"></i> Log a Meal (auto-filled from library)</div>
+            <div class="card-body">
+                <form method="post" action="/member/diet/add">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Meal Type</label>
+                            <input type="text" id="logMealType" name="mealType" readonly style="opacity:0.7;" placeholder="Pick a meal from library above">
+                        </div>
+                        <div class="form-group" style="flex:2;">
+                            <label>Food Name</label>
+                            <input type="text" id="foodName" name="foodName" readonly style="opacity:0.7;" placeholder="Pick a food from library above">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Calories</label>
+                            <input type="number" id="foodCalories" name="calories" required min="0" step="1" readonly style="opacity:0.7;">
+                        </div>
+                        <div class="form-group">
+                            <label>Protein (g)</label>
+                            <input type="number" id="foodProtein" name="proteinG" step="0.1" readonly style="opacity:0.7;">
+                        </div>
+                        <div class="form-group">
+                            <label>Carbs (g)</label>
+                            <input type="number" id="foodCarbs" name="carbsG" step="0.1" readonly style="opacity:0.7;">
+                        </div>
+                        <div class="form-group">
+                            <label>Fat (g)</label>
+                            <input type="number" id="foodFat" name="fatG" step="0.1" readonly style="opacity:0.7;">
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="dietLogDate" name="logDate">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top: 8px;"><i class="fas fa-check"></i> Add Meal</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Diet History -->
+        <div class="card">
+            <div class="card-header">Today's Meals</div>
+            <div class="card-body" style="padding: 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Meal</th><th>Food</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Date</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="d : ${dietLogs}">
+                            <td><span class="badge badge-info" th:text="${d.mealType}"></span></td>
+                            <td th:text="${d.foodName}"></td>
+                            <td><strong th:text="${d.calories}"></strong></td>
+                            <td th:text="${d.proteinG + 'g'}"></td>
+                            <td th:text="${d.carbsG + 'g'}"></td>
+                            <td th:text="${d.fatG + 'g'}"></td>
+                            <td th:text="${d.logDate}"></td>
+                            <td><a th:href="@{/member/diet/delete/{id}(id=${d.id})}" class="btn-danger btn-sm" onclick="return confirm('Delete?')">Delete</a></td>
+                        </tr>
+                        <tr th:if="${dietLogs.isEmpty()}"><td colspan="8" class="text-center">No meals logged yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" th:if="${!plans.isEmpty()}">
+            <div class="card-header">Saved Diet Plans</div>
+            <div class="card-body">
+                <div th:each="p : ${plans}" class="plan-item">
+                    <h4 th:text="${p.planName}"></h4>
+                    <p th:text="${p.planContent}"></p>
+                    <span class="badge badge-info" th:text="${p.calories + ' cal'}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal-overlay" id="orderModal">
+    <div class="modal-box">
+        <div style="font-size: 2.5rem; margin-bottom: 12px;">🛒</div>
+        <h3>Order <span id="modalFoodName" style="color: var(--gold);"></span></h3>
+        <p>Choose where to order:</p>
+        <div class="modal-btns">
+            <a id="modalSwiggy" href="#" target="_blank" class="modal-swiggy"><i class="fas fa-bolt"></i> Swiggy</a>
+            <a id="modalZomato" href="#" target="_blank" class="modal-zomato"><i class="fas fa-utensils"></i> Zomato</a>
+        </div>
+        <div class="modal-close" onclick="closeModal()">✕ Cancel</div>
+    </div>
+</div>
+
+<script>
+let allFoods = [];
+let currentFoodIdx = '';
+
+function loadFoods() {
+    const meal = document.getElementById('mealTypeSelect').value;
+    const diet = document.getElementById('dietTypeSelect').value;
+    if (!meal) {
+        document.getElementById('food-select-area').style.display = 'none';
+        return;
+    }
+    fetch('/api/library/foods/' + meal + '?diet=' + diet)
+    .then(r => r.json())
+    .then(foods => {
+        allFoods = foods;
+        const sel = document.getElementById('foodSelect');
+        sel.innerHTML = '<option value="">-- Select food (' + foods.length + ' items) --</option>';
+        foods.forEach((f, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            const dietIcon = f.diet === 'Veg' ? '🟢' : (f.diet === 'Non-Veg' ? '🔴' : '🟡');
+            opt.textContent = dietIcon + ' ' + f.name + ' — ' + f.calories + ' cal | ' + f.protein + 'g protein';
+            sel.appendChild(opt);
+        });
+        document.getElementById('food-select-area').style.display = 'block';
+        document.getElementById('food-info').style.display = 'none';
+    })
+    .catch(err => console.error('Failed to load foods:', err));
+}
+
+function onFoodSelect() {
+    const idx = document.getElementById('foodSelect').value;
+    if (idx === '') {
+        document.getElementById('food-info').style.display = 'none';
+        currentFoodIdx = '';
+        return;
+    }
+    currentFoodIdx = idx;
+    const f = allFoods[idx];
+    document.getElementById('food-cal').textContent = f.calories + ' cal';
+    document.getElementById('food-protein').textContent = f.protein + 'g';
+    document.getElementById('food-carbs').textContent = f.carbs + 'g';
+    document.getElementById('food-fat').textContent = f.fat + 'g';
+    const dietBadge = f.diet === 'Veg' ? '<span class="badge badge-success">🟢 Veg</span>' : (f.diet === 'Non-Veg' ? '<span class="badge badge-danger">🔴 Non-Veg</span>' : '<span class="badge badge-warning">🟡 Egg</span>');
+    document.getElementById('food-diet-badge').innerHTML = dietBadge;
+    document.getElementById('food-info').style.display = 'block';
+
+    // Auto-fill log form — NO DUPLICATE meal type
+    document.getElementById('logMealType').value = document.getElementById('mealTypeSelect').value;
+    document.getElementById('foodName').value = f.name;
+    document.getElementById('foodCalories').value = f.calories;
+    document.getElementById('foodProtein').value = f.protein;
+    document.getElementById('foodCarbs').value = f.carbs;
+    document.getElementById('foodFat').value = f.fat;
+}
+
+function orderFood() {
+    if (currentFoodIdx === '') return;
+    const f = allFoods[currentFoodIdx];
+    if (!f) return;
+    document.getElementById('modalFoodName').textContent = f.name;
+    document.getElementById('orderModal').classList.add('active');
+    document.getElementById('modalSwiggy').href = 'https://www.swiggy.com/search?query=' + encodeURIComponent(f.name);
+    document.getElementById('modalZomato').href = 'https://www.zomato.com/search?query=' + encodeURIComponent(f.name);
+}
+
+function closeModal() {
+    document.getElementById('orderModal').classList.remove('active');
+}
+
+document.getElementById('orderModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+window.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('dietLogDate').value = new Date().toISOString().split('T')[0];
+});
+</script>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

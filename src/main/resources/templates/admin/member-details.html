@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Member Details - Admin')}"></head>
+<body>
+<div class="main-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${adminName})}"></div>
+        <a th:href="@{/admin/members}" style="color: var(--gold); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px;"><i class="fas fa-arrow-left"></i> Back to Members</a>
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-user"></i> <span th:text="${member.name}">Member</span></h1></div>
+
+        <!-- Profile Card -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-id-card"></i> Profile Information</div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card stat-orange">
+                        <div class="stat-icon"><i class="fas fa-weight"></i></div>
+                        <div class="stat-info"><span class="stat-value" th:text="${member.weightKg + ' kg'}">--</span><span class="stat-label">Weight</span></div>
+                    </div>
+                    <div class="stat-card stat-blue">
+                        <div class="stat-icon"><i class="fas fa-ruler-vertical"></i></div>
+                        <div class="stat-info"><span class="stat-value" th:text="${member.heightCm + ' cm'}">--</span><span class="stat-label">Height</span></div>
+                    </div>
+                    <div class="stat-card stat-green">
+                        <div class="stat-icon"><i class="fas fa-calculator"></i></div>
+                        <div class="stat-info"><span class="stat-value" th:text="${member.bmi}">--</span><span class="stat-label">BMI</span></div>
+                    </div>
+                    <div class="stat-card stat-purple">
+                        <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                        <div class="stat-info"><span class="stat-value" th:text="${member.goalWeightKg + ' kg'}">--</span><span class="stat-label">Goal Weight</span></div>
+                    </div>
+                </div>
+                <div class="member-info-grid" style="margin-top: 16px;">
+                    <div><strong>Email:</strong> <span th:text="${member.email}"></span></div>
+                    <div><strong>Phone:</strong> <span th:text="${member.phone ?: '-'}"></span></div>
+                    <div><strong>Gender:</strong> <span th:text="${member.gender ?: '-'}"></span></div>
+                    <div><strong>Age:</strong> <span th:text="${member.age}"></span></div>
+                    <div><strong>Blood Group:</strong> <span th:text="${member.bloodGroup ?: '-'}"></span></div>
+                    <div><strong>Emergency Contact:</strong> <span th:text="${member.emergencyContact ?: '-'}"></span></div>
+                    <div><strong>Address:</strong> <span th:text="${member.address ?: '-'}"></span></div>
+                    <div><strong>Membership:</strong> <span class="badge badge-vip" th:text="${member.membershipType}"></span></div>
+                    <div><strong>Start Date:</strong> <span th:text="${member.startDate}"></span></div>
+                    <div><strong>End Date:</strong> <span th:text="${member.endDate}"></span></div>
+                    <div><strong>Days Left:</strong> <span th:text="${daysLeft > 0 ? daysLeft + ' days' : 'Expired'}"></span></div>
+                    <div><strong>Target:</strong> <span th:text="${'Lose ' + (member.weightKg - member.goalWeightKg) + ' kg'}"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workout History -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-dumbbell"></i> Workout History</div>
+            <div class="card-body">
+                <div class="card-body" style="padding: 0;">
+                    <table class="data-table">
+                        <thead><tr><th>Date</th><th>Exercise</th><th>Muscle</th><th>Sets</th><th>Reps</th><th>Weight</th><th>Calories</th></tr></thead>
+                        <tbody>
+                            <tr th:each="w : ${workoutLogs}">
+                                <td th:text="${w.logDate}"></td>
+                                <td><strong th:text="${w.exerciseName}"></strong></td>
+                                <td th:text="${w.muscleGroup}"></td>
+                                <td th:text="${w.sets}"></td>
+                                <td th:text="${w.reps}"></td>
+                                <td th:text="${w.weightKg > 0 ? w.weightKg + ' kg' : '-'}"></td>
+                                <td><span class="badge badge-success" th:text="${w.caloriesBurned}"></span></td>
+                            </tr>
+                            <tr th:if="${workoutLogs.isEmpty()}"><td colspan="7" class="text-center">No workouts logged</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diet History -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-utensils"></i> Diet History</div>
+            <div class="card-body" style="padding: 0;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr></thead>
+                    <tbody>
+                        <tr th:each="d : ${dietLogs}">
+                            <td th:text="${d.logDate}"></td>
+                            <td><span class="badge badge-info" th:text="${d.mealType}"></span></td>
+                            <td th:text="${d.foodName}"></td>
+                            <td><strong th:text="${d.calories}"></strong></td>
+                            <td th:text="${d.proteinG + 'g'}"></td>
+                            <td th:text="${d.carbsG + 'g'}"></td>
+                            <td th:text="${d.fatG + 'g'}"></td>
+                        </tr>
+                        <tr th:if="${dietLogs.isEmpty()}"><td colspan="7" class="text-center">No diet logs</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Progress Logs -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-line"></i> Progress History</div>
+            <div class="card-body" style="padding: 0;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Weight</th><th>Height</th><th>BMI</th><th>Body Fat %</th><th>Muscle Mass</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${progressLogs}">
+                            <td th:text="${p.logDate}"></td>
+                            <td th:text="${p.weightKg + ' kg'}"></td>
+                            <td th:text="${p.heightCm + ' cm'}"></td>
+                            <td><strong th:text="${p.bmi}"></strong></td>
+                            <td th:text="${p.bodyFatPercent + '%'}"></td>
+                            <td th:text="${p.muscleMassKg + ' kg'}"></td>
+                        </tr>
+                        <tr th:if="${progressLogs.isEmpty()}"><td colspan="6" class="text-center">No progress logs</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payments -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-credit-card"></i> Payment History</div>
+            <div class="card-body" style="padding: 0;">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Amount</th><th>Type</th><th>Status</th><th>Due Date</th><th>Paid Date</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td th:text="${p.id}"></td>
+                            <td>₹<span th:text="${p.amount}"></span></td>
+                            <td th:text="${p.paymentType}"></td>
+                            <td><span class="badge" th:classappend="${p.status == 'Paid' ? 'badge-success' : 'badge-warning'}" th:text="${p.status}"></span></td>
+                            <td th:text="${p.dueDate}"></td>
+                            <td th:text="${p.paidDate ?: '-'}"></td>
+                        </tr>
+                        <tr th:if="${payments.isEmpty()}"><td colspan="6" class="text-center">No payments found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

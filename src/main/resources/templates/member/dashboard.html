@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Member Dashboard')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li class="menu-header">Main</li>
+            <li><a th:href="@{/member/dashboard}" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="menu-header">Nutrition</li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet & Calories</a></li>
+            <li class="menu-header">Fitness</li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout Log</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li class="menu-header">Health</li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep Monitor</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water Tracker</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT Devices</a></li>
+            <li class="menu-header">Profile</li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health Declaration</a></li>
+            <li><a th:href="@{/member/progress}"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> My Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="topbar">
+            <div class="toggle-sidebar" id="sidebarToggle"><i class="fas fa-bars"></i></div>
+            <div class="topbar-right">
+                <div class="user-profile">
+                    <div class="avatar" th:text="${member.name != null ? member.name.substring(0,1).toUpperCase() : 'M'}">M</div>
+                    <div class="user-info"><span class="name" th:text="${member.name}">Member</span><span class="role">Member</span></div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${latestAnnouncement}" class="announcement-banner"><span><i class="fas fa-bullhorn"></i></span><span th:text="${latestAnnouncement.message}"></span></div>
+        <div class="stats-grid">
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${caloriesConsumed}">0</span><span class="stat-label">Calories In</span></div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="fas fa-running"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${caloriesBurned}">0</span><span class="stat-label">Calories Out</span></div>
+            </div>
+            <div class="stat-card stat-blue">
+                <div class="stat-icon"><i class="fas fa-balance-scale"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${netCalories}">0</span><span class="stat-label">Net Calories</span></div>
+            </div>
+            <div class="stat-card stat-purple">
+                <div class="stat-icon"><i class="fas fa-tint"></i></div>
+                <div class="stat-info"><span class="stat-value" th:text="${water != null ? water.glasses : 0}">0</span><span class="stat-label">Glasses Water</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-info-circle"></i> Membership Status</div>
+            <div class="card-body">
+                <div class="member-info-grid">
+                    <div><strong>Membership:</strong> <span class="badge badge-vip" th:text="${member.membershipType}"></span></div>
+                    <div><strong>Days Left:</strong> <span th:text="${daysLeft > 0 ? daysLeft + ' days' : 'Expired'}"></span></div>
+                    <div><strong>Valid Until:</strong> <span th:text="${member.endDate != null ? #temporals.format(member.endDate, 'dd MMM yyyy') : '-'}"></span></div>
+                    <div><strong>BMI:</strong> <span th:text="${member.bmi}"></span></div>
+                    <div><strong>Weight:</strong> <span th:text="${member.weightKg + ' kg'}"></span></div>
+                    <div><strong>Goal:</strong> <span th:text="${member.goalWeightKg + ' kg'}"></span></div>
+                </div>
+            </div>
+        </div>
+        <div class="feature-grid">
+            <a th:href="@{/member/ai-coach}" class="feature-card"><div class="feature-icon feature-ai"><i class="fas fa-robot"></i></div><div class="feature-content"><h3>AI Coach</h3><p>Get personalized fitness advice</p></div></a>
+            <a th:href="@{/member/diet}" class="feature-card"><div class="feature-icon feature-diet"><i class="fas fa-utensils"></i></div><div class="feature-content"><h3>Diet Plan</h3><p>Track meals & count calories</p></div></a>
+            <a th:href="@{/member/workout}" class="feature-card"><div class="feature-icon feature-workout"><i class="fas fa-dumbbell"></i></div><div class="feature-content"><h3>Workout Log</h3><p>Log exercises & calories burned</p></div></a>
+            <a th:href="@{/member/progress}" class="feature-card"><div class="feature-icon feature-progress"><i class="fas fa-chart-line"></i></div><div class="feature-content"><h3>Progress</h3><p>Track your fitness journey</p></div></a>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

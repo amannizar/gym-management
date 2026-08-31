@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Trainers - Admin')}"></head>
+<body>
+<div class="main-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${adminName})}"></div>
+        <div class="page_header"><h1 class="page_title">Trainer Management</h1></div>
+        <div class="card">
+            <div class="card-header">Add New Trainer</div>
+            <div class="card-body">
+                <form method="post" action="/admin/trainers/add" class="inline-form">
+                    <input type="text" name="name" placeholder="Trainer Name *" required>
+                    <input type="text" name="specialty" placeholder="Specialty (e.g. Strength)">
+                    <input type="text" name="phone" placeholder="Phone">
+                    <input type="email" name="email" placeholder="Email">
+                    <input type="text" name="bio" placeholder="Short bio">
+                    <button type="submit" class="btn-primary">Add Trainer</button>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">All Trainers</div>
+            <div class="card-body">
+                <div class="trainer-grid">
+                    <div th:each="t : ${trainers}" class="trainer-card">
+                        <div class="trainer-avatar"><i class="fas fa-user-ninja"></i></div>
+                        <h3 th:text="${t.name}"></h3>
+                        <p class="trainer-specialty" th:text="${t.specialty}"></p>
+                        <p class="trainer-bio" th:text="${t.bio}"></p>
+                        <p class="trainer-contact" th:if="${t.phone}"><i class="fas fa-phone"></i> <span th:text="${t.phone}"></span></p>
+                        <p class="trainer-contact" th:if="${t.email}"><i class="fas fa-envelope"></i> <span th:text="${t.email}"></span></p>
+                        <a th:href="@{/admin/trainers/delete/{id}(id=${t.id})}" class="btn-danger btn-sm" onclick="return confirm('Delete this trainer?')">Remove</a>
+                    </div>
+                </div>
+                <p th:if="${trainers.isEmpty()}" class="text-center">No trainers added yet</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

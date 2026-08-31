@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Management System - Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo-icon"><i class="fas fa-dumbbell"></i></div>
+                <h1>GYM PRO</h1>
+                <p>Your Fitness Journey Starts Here</p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <!-- Member Login (shown first) -->
+            <form method="post" action="/login/member" class="auth-form">
+                <h3><i class="fas fa-user"></i> Member Login</h3>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin: -10px 0 15px;">Use the email you registered with</p>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="Enter your registered email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, var(--gold), var(--gold-dark));">Login as Member</button>
+            </form>
+
+            <p class="auth-footer" style="margin: 16px 0 0;">New member? <a th:href="@{/register}">Register here</a></p>
+
+            <!-- Admin Login Toggle -->
+            <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+                <div id="adminToggle" onclick="toggleAdmin()" style="cursor:pointer; text-align:center; padding: 10px; border-radius: var(--radius-md); background: rgba(255,255,255,0.03); border: 1px dashed var(--border); transition: all 0.3s;">
+                    <i class="fas fa-user-shield" style="color: var(--text-muted);"></i>
+                    <span style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600; margin-left: 6px;">Login as Admin</span>
+                    <i class="fas fa-chevron-down" id="adminChevron" style="color: var(--text-muted); font-size: 0.7rem; margin-left: 6px; transition: transform 0.3s;"></i>
+                </div>
+                <div id="adminForm" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+                    <form method="post" action="/login/admin" class="auth-form">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" placeholder="Enter admin username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" placeholder="Enter admin password" required>
+                        </div>
+                        <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, var(--warning), var(--danger));">Login as Admin</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleAdmin() {
+            const form = document.getElementById('adminForm');
+            const chevron = document.getElementById('adminChevron');
+            const toggle = document.getElementById('adminToggle');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                chevron.style.transform = 'rotate(180deg)';
+                toggle.style.borderColor = 'var(--warning)';
+                toggle.style.background = 'rgba(255,215,0,0.05)';
+            } else {
+                form.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+                toggle.style.borderColor = 'var(--border)';
+                toggle.style.background = 'rgba(255,255,255,0.03)';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Progress - Member')}"></head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header"><span class="logo"><i class="fas fa-dumbbell"></i> GYM PRO</span></div>
+        <ul class="sidebar-menu">
+            <li><a th:href="@{/member/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/member/diet}"><i class="fas fa-utensils"></i> Diet</a></li>
+            <li><a th:href="@{/member/workout}"><i class="fas fa-dumbbell"></i> Workout</a></li>
+            <li><a th:href="@{/member/ai-coach}"><i class="fas fa-robot"></i> AI Coach</a></li>
+            <li><a th:href="@{/member/sleep}"><i class="fas fa-bed"></i> Sleep</a></li>
+            <li><a th:href="@{/member/water}"><i class="fas fa-tint"></i> Water</a></li>
+            <li><a th:href="@{/member/iot}"><i class="fas fa-watch"></i> IoT</a></li>
+            <li><a th:href="@{/member/health-declaration}"><i class="fas fa-heartbeat"></i> Health</a></li>
+            <li><a th:href="@{/member/progress}" class="active"><i class="fas fa-chart-line"></i> Progress</a></li>
+            <li><a th:href="@{/member/membership}"><i class="fas fa-id-card"></i> Membership</a></li>
+            <li><a th:href="@{/member/profile}"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+        <div class="sidebar-footer"><a th:href="@{/logout}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <div class="main-content">
+        <div class="page_header"><h1 class="page_title"><i class="fas fa-chart-line"></i> Progress Tracker</h1></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Log Progress -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-plus-circle"></i> Log New Progress</div>
+            <div class="card-body">
+                <form method="post" action="/member/progress/add">
+                    <div class="form-row">
+                        <div class="form-group"><label>Weight (kg) *</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustField('weightKg', -0.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="number" id="weightKg" name="weightKg" step="0.1" min="0" placeholder="kg" required style="text-align:center;width:100px;">
+                                <button type="button" onclick="adjustField('weightKg', 0.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>Height (cm) *</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustField('heightCm', -1)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="number" id="heightCm" name="heightCm" step="0.1" min="0" placeholder="cm" required style="text-align:center;width:100px;">
+                                <button type="button" onclick="adjustField('heightCm', 1)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Body Fat %</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustField('bodyFat', -0.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="number" id="bodyFat" name="bodyFatPercent" step="0.1" min="0" placeholder="%" style="text-align:center;width:100px;">
+                                <button type="button" onclick="adjustField('bodyFat', 0.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>Muscle Mass (kg)</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" onclick="adjustField('muscleMass', -0.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,77,77,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">−</button>
+                                <input type="number" id="muscleMass" name="muscleMassKg" step="0.1" min="0" placeholder="kg" style="text-align:center;width:100px;">
+                                <button type="button" onclick="adjustField('muscleMass', 0.5)" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--success-dim);color:var(--success);border:1px solid rgba(0,230,118,0.3);font-size:1.2rem;font-weight:700;cursor:pointer;">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Live BMI preview -->
+                    <div id="bmi-preview" style="display:none; padding:14px 20px; margin:12px 0; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.2); border-radius:var(--radius-md);">
+                        <span style="color:var(--text-muted);font-size:0.85rem;">Estimated BMI: </span>
+                        <strong id="bmi-value" style="color:var(--gold);font-size:1.1rem;"></strong>
+                        <span id="bmi-label" style="margin-left:12px;"></span>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top:8px;"><i class="fas fa-check"></i> Log Progress</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Current Stats -->
+        <div class="card" th:if="${latestProgress != null}">
+            <div class="card-header">Current Stats</div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-card stat-orange"><div class="stat-icon"><i class="fas fa-weight"></i></div><div class="stat-info"><span class="stat-value" th:text="${latestProgress.weightKg}">0</span><span class="stat-label">kg</span></div></div>
+                    <div class="stat-card stat-blue"><div class="stat-icon"><i class="fas fa-ruler-vertical"></i></div><div class="stat-info"><span class="stat-value" th:text="${latestProgress.heightCm}">0</span><span class="stat-label">cm</span></div></div>
+                    <div class="stat-card stat-green"><div class="stat-icon"><i class="fas fa-calculator"></i></div><div class="stat-info"><span class="stat-value" th:text="${latestProgress.bmi}">0</span><span class="stat-label">BMI</span></div></div>
+                    <div class="stat-card stat-purple"><div class="stat-icon"><i class="fas fa-percentage"></i></div><div class="stat-info"><span class="stat-value" th:text="${latestProgress.bodyFatPercent}">0</span><span class="stat-label">Body Fat %</span></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress History -->
+        <div class="card">
+            <div class="card-header">Progress History</div>
+            <div class="card-body" style="padding:0;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Weight</th><th>Height</th><th>BMI</th><th>Body Fat %</th><th>Muscle Mass</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${progressLogs}">
+                            <td th:text="${p.logDate}"></td>
+                            <td th:text="${p.weightKg + ' kg'}"></td>
+                            <td th:text="${p.heightCm + ' cm'}"></td>
+                            <td><strong th:text="${p.bmi}"></strong></td>
+                            <td th:text="${p.bodyFatPercent + '%'}"></td>
+                            <td th:text="${p.muscleMassKg + ' kg'}"></td>
+                        </tr>
+                        <tr th:if="${progressLogs.isEmpty()}"><td colspan="6" class="text-center">No progress logs yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function adjustField(id, delta) {
+    const input = document.getElementById(id);
+    let val = parseFloat(input.value) || 0;
+    val = Math.max(0, Math.round((val + delta) * 10) / 10);
+    input.value = val;
+    updateBMI();
+}
+function updateBMI() {
+    const w = parseFloat(document.getElementById('weightKg').value) || 0;
+    const h = parseFloat(document.getElementById('heightCm').value) || 0;
+    if (w > 0 && h > 0) {
+        const bmi = Math.round(w / Math.pow(h / 100, 2) * 10) / 10;
+        document.getElementById('bmi-value').textContent = bmi;
+        let label = '', color = '';
+        if (bmi < 18.5) { label = 'Underweight'; color = '#448aff'; }
+        else if (bmi < 25) { label = 'Normal ✅'; color = '#00e676'; }
+        else if (bmi < 30) { label = 'Overweight'; color = '#ffab40'; }
+        else { label = 'Obese'; color = '#ff4d4d'; }
+        document.getElementById('bmi-label').textContent = label;
+        document.getElementById('bmi-label').style.color = color;
+        document.getElementById('bmi-preview').style.display = 'block';
+    }
+}
+document.getElementById('weightKg').addEventListener('input', updateBMI);
+document.getElementById('heightCm').addEventListener('input', updateBMI);
+</script>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

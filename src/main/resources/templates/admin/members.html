@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Members - Admin')}"></head>
+<body>
+<div class="main-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar(${adminName})}"></div>
+        <div class="page_header"><h1 class="page_title">All Members</h1></div>
+        <div class="card">
+            <div class="card-header">Member List <a th:href="@{/register}" class="btn-primary btn-sm">+ Add New</a></div>
+            <div class="card-body">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Membership</th><th>BMI</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="m : ${members}">
+                            <td th:text="${m.id}"></td>
+                            <td><strong th:text="${m.name}"></strong></td>
+                            <td th:text="${m.email}"></td>
+                            <td th:text="${m.phone}"></td>
+                            <td><span class="badge" th:classappend="${m.membershipType == 'VIP' ? 'badge-vip' : (m.membershipType == 'Yearly' ? 'badge-yearly' : 'badge-monthly')}" th:text="${m.membershipType}"></span></td>
+                            <td th:text="${m.bmi}"></td>
+                            <td>
+                                <a th:href="@{/admin/members/{id}(id=${m.id})}" class="btn-primary btn-sm" style="margin-right: 6px;">View</a>
+                                <a th:href="@{/admin/members/delete/{id}(id=${m.id})}" class="btn-danger btn-sm" onclick="return confirm('Delete this member?')">Delete</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${members.isEmpty()}"><td colspan="7" class="text-center">No members found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
